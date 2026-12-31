@@ -2,8 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vale-Rp OrgCmds</title>
-<link rel="icon" type="image/png" href="favicon.png">
+<title>Vale Roleplay</title>
 <style>
 :root{color-scheme:dark;--bg:#0f1426;--panel:#1c2340;--ink:#f2f4ff;--muted:#a9b0cc;--line:#384268;--accent:#ffc247;--on:#10152a}
 *{box-sizing:border-box}
@@ -171,6 +170,14 @@ header{position:relative;min-height:140px}
 .text-edit-row input[type=text]{flex:1;min-width:120px}
 .text-edit-row input[type=color]{width:36px;height:28px;padding:0;border:0;background:transparent}
 .wrap{position:relative}
+/* phones: extra texts stack under the menu, so they never cover the cards */
+@media (max-width:699px){
+  body:not(.moving):not(.viewing) header{padding-top:44px}
+  body:not(.moving) .wrap>#textLayer{position:static;display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px 0 80px}
+  body:not(.moving) #textLayer .text-overlay{position:static!important;transform:none!important;translate:none!important;max-width:100%;white-space:normal!important;text-align:center}
+  body:not(.moving) .wrap>#textLayer .words.badge{white-space:normal}
+  body:not(.moving) .wrap .movable:not(.text-overlay):not(.logo-overlay){left:auto!important;top:auto!important}
+}
 .words.badge{display:inline-flex;align-items:center;gap:.55em;padding:.55em 1.1em;border-radius:999px;border:1px solid #ffffff26;font-weight:400;line-height:1.2;white-space:nowrap}
 .words.badge b{font-weight:800}
 .words.badge img{width:1.3em;height:1.3em;object-fit:contain}
@@ -1297,6 +1304,9 @@ function overlay(node, item, dy) {
     const x = item.x != null ? +item.x : 50;
     /* a minus X goes past the left edge, but never off the screen */
     node.style.left = x < 0 ? 'max(' + x + '%, calc((100% - 100vw + var(--pw, 0px)) / 2 + ' + (node.offsetWidth || +item.w || 80) / 2 + 'px))' : x + '%';
+    /* on phones a logo stays fully inside the screen */
+    const half = (+item.w || 0) / 2;
+    if (half && innerWidth < 700) node.style.left = 'clamp(' + half + 'px, ' + x + '%, calc(100% - ' + half + 'px))';
     node.style.top = (32 + (item.y != null ? item.y : dy) * 1.4) + 'px';
   };
   put();
@@ -1341,6 +1351,7 @@ enableTextDrag = (node, i) => {
   node.textContent = ''; node.appendChild(words);
   if (site.texts[i].pill) makeBadge(words, site.texts[i]);
   overlay(node, site.texts[i], 20); linkUp(node, site.texts[i]);
+  node.style.order = Math.round((site.texts[i].y != null ? +site.texts[i].y : 20) - (site.texts[i].link ? 0 : 8)) + (+site.texts[i].x > 50 ? 1000 : 0);
 };
 function place(node, key) {
   node.classList.add('movable');
